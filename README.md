@@ -2,7 +2,7 @@
 
 An end-to-end Python data engineering pipeline and interactive **Streamlit** decision-support tool built to diagnose agricultural trade resilience, customs reporting blindspots, single-buyer fragility, value-chain upgrading gaps, and untapped global B2B markets across **Afghanistan** and the **Central Sahel (Mali, Burkina Faso, Niger)** from **2019 to 2024**.
 
-> **Live Interactive Dashboard:** `[Insert Streamlit Community Cloud URL after deploy]`
+> **Live Interactive Dashboard:** [Launch Live Dashboard](https://fragile-agro-trade-intel-2kdzkxhkf6usmdxr4frssz.streamlit.app/)
 
 ---
 
