@@ -179,7 +179,7 @@ total_reconciled = f_summary["reconciled_export_usd"].sum()
 total_direct = f_summary["direct_export_usd"].sum()
 total_mirror = f_summary["world_mirror_fob_est_usd"].sum()
 total_unreported = f_summary["unreported_gap_usd"].sum()
-blindspot_pct = (total_unreported / total_mirror * 100.0) if total_mirror > 0 else 0.0
+blindspot_pct = (total_unreported / total_reconciled * 100.0) if total_reconciled > 0 else 0.0
 weighted_hhi = (
     np.average(f_conc["hhi_score"], weights=f_conc["total_mirror_fob_usd"])
     if not f_conc.empty
@@ -191,7 +191,13 @@ k1, k2, k3, k4, k5 = st.columns(5)
 k1.metric("Reconciled Exports", fmt_usd(total_reconciled), help="Max(Direct, Global Mirror FOB) summed across selection.")
 k2.metric(f"Global Mirror FOB ({100 - cif_fob_margin_pct}%)", fmt_usd(total_mirror))
 k3.metric("Direct Reported", fmt_usd(total_direct))
-k4.metric("Unreported Trade Gap", f"{blindspot_pct:.1f}%", delta=fmt_usd(total_unreported), delta_color="inverse")
+k4.metric(
+    "Unreported Trade Gap",
+    f"{blindspot_pct:.1f}%",
+    delta=f"{fmt_usd(total_unreported)} of reconciled",
+    delta_color="inverse",
+    help="Sum of cell-level unreported mirror gaps divided by total Reconciled Exports (consistent with row-level table).",
+)
 k5.metric(
     "Value-Weighted HHI",
     f"{weighted_hhi:,.0f}" if pd.notna(weighted_hhi) else "N/A",
@@ -790,6 +796,7 @@ with tab6:
         5. **Year-Aligned Untapped Market Discovery & Materiality Threshold:** Global import demand (`partnerCode = 0`, 2022–2024) is joined with bilateral mirror imports on the exact same `(period_year, reporterCode)` pairs before annualizing, neutralizing 2024 late-reporter bias. An objective volume-based **Materiality Threshold (`>= $2.5M` 3-year mirror CIF)** is applied in Tab 5 so sub-scale re-exports and HS classification anomalies (such as West African `0802` nut records clearing at ~1/3 of global sweet-almond prices despite FAOSTAT entries) do not skew B2B price-premium rankings; all flows remain fully preserved in Tab 1 and raw/processed exports.
         6. **Scope & Known Limitations:**
            - **Lower-Bound Mirror Estimate:** Mirror totals represent a conservative lower bound where regional neighbors or late-reporting states have not yet submitted 2024 returns.
+           - **Reconciled Upper-Envelope Bias:** `Reconciled Exports` takes `max(Direct, Mirror FOB)` at each country–commodity–year cell. While useful as an operational benchmark when reporting regimes invert (e.g., transit-port masking), taking cell-level maxima introduces systematic upward bias under valuation noise or cross-year shipment timing lags; pure Mirror FOB should be read as the conservative lower bound.
            - **Gross vs. Net Upgrading Value:** Tab 3 estimates *gross incremental FOB export value* from domestic shelling and excludes processing CAPEX, energy/generator OPEX, labor, and SPS certification costs.
            - **Demand Headroom vs. Market Access:** Tab 5 highlights theoretical demand headroom and unit-price premiums; actual entry requires resolving SPS compliance (e.g., aflatoxin limits), tariffs, and trade-finance barriers. In addition, raw demand scores are purely economic and do not filter for bilateral diplomatic relations, sanctions, or trade-corridor politics; operational B2B targeting requires an explicit geopolitical accessibility overlay.
         """
